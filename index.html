@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Restaurant Manager bitch</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000;
+        }
+
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-screen.hidden {
+            display: none;
+        }
+
+        .login-box {
+            background: rgba(20, 20, 30, 0.95);
+            border: 2px solid rgba(0, 255, 150, 0.6);
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 0 40px rgba(0, 255, 150, 0.3);
+        }
+
+        .login-title {
+            color: #00ff96;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(0, 255, 150, 0.5);
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            color: #00ff96;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 150, 0.3);
+            color: #00ff96;
+            border-radius: 6px;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: rgba(0, 255, 150, 0.7);
+            box-shadow: 0 0 10px rgba(0, 255, 150, 0.2);
+        }
+
+        .role-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .role-btn {
+            padding: 12px;
+            background: rgba(0, 255, 150, 0.1);
+            border: 2px solid rgba(0, 255, 150, 0.3);
+            color: #00ff96;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .role-btn.active {
+            background: rgba(0, 255, 150, 0.3);
+            border-color: rgba(0, 255, 150, 0.8);
+            box-shadow: 0 0 15px rgba(0, 255, 150, 0.3);
+        }
+
+        .login-btn {
+            padding: 12px;
+            background: rgba(0, 255, 150, 0.2);
+            border: 1px solid rgba(0, 255, 150, 0.6);
+            color: #00ff96;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            background: rgba(0, 255, 150, 0.35);
+            box-shadow: 0 0 15px rgba(0, 255, 150, 0.3);
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(20, 20, 30, 0.9);
+            border-bottom: 2px solid rgba(0, 255, 150, 0.5);
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 150, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        h1 {
+            color: #00ff96;
+            font-size: 2em;
+            text-shadow: 0 0 10px rgba(0, 255, 150, 0.5);
+        }
+
+        .restaurant-name {
+            color: #00e6cc;
+            font-size: 14px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .user-info {
+            color: rgba(0, 255, 150, 0.7);
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: rgba(255, 50, 50, 0.2);
+            border: 1px solid rgba(255, 50, 50, 0.5);
+            color: #ff6b6b;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 50, 50, 0.4);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            background: rgba(20, 20, 30, 0.85);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 150, 0.2);
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: rgba(0, 255, 150, 0.1);
+            border: 1px solid rgba(0, 255, 150, 0.4);
+            color: #00ff96;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .tab-btn:hover {
+            background: rgba(0, 255, 150, 0.15);
+            border-color: rgba(0, 255, 150, 0.7);
+        }
+
+        .tab-btn.active {
+            background: rgba(0, 255, 150, 0.3);
+            border-color: rgba(0, 255, 150, 0.8);
+            box-shadow: 0 0 15px rgba(0, 255, 150, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Menu Management Styles */
+        .menu-management {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .menu-form {
+            background: rgba(20, 20, 30, 0.85);
+            border: 1px solid rgba(0, 255, 150, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .form-title {
+            color: #00ff96;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .menu-list {
+            background: rgba(20, 20, 30, 0.85);
+            border: 1px solid rgba(0, 255, 150, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .menu-item-edit {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 150, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            color: #00ff96;
+            font-weight: 600;
+        }
+
+        .item-price {
+            color: #00e6cc;
+            font-size: 14px;
+        }
+
+        .item-category {
+            color: rgba(0, 255, 150, 0.5);
+            font-size: 12px;
+        }
+
+        .edit-btn, .delete-btn {
+            padding: 6px 12px;
+            border: 1px solid rgba(0, 255, 150, 0.3);
+            background: rgba(0, 255, 150, 0.1);
+            color: #00ff96;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+            margin-left: 5px;
+        }
+
+        .edit-btn:hover {
+            background: rgba(0, 255, 150, 0.2);
+        }
+
+        .delete-btn {
+            background: rgba(255, 50, 50, 0.1);
+            border-color: rgba(255, 50, 50, 0.3);
+            color: #ff6b6b;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 50, 50, 0.2);
+        }
+
+        /* Orders Board */
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .order-card {
+            background: rgba(20, 20, 30, 0.85);
+            border: 2px solid rgba(0, 255, 150, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .order-card:hover {
+            border-color: rgba(0, 255, 150, 0.6);
+            box-shadow: 0 0 15px rgba(0, 255, 150, 0.2);
+        }
+
+        .order-card.status-pending {
+            border-left: 5px solid #ffaa00;
+        }
+
+        .order-card.status-preparing {
+            border-left: 5px solid #ff6b6b;
+        }
+
+        .order-card.status-ready {
+            border-left: 5px solid #00e6cc;
+        }
+
+        .order-card.status-completed {
+            border-left: 5px solid #00ff96;
+            opacity: 0.7;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 255, 150, 0.2);
+            padding-bottom: 10px;
+        }
+
+        .order-id {
+            color: #00e6cc;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .order-status {
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: rgba(255, 170, 0, 0.2);
+            color: #ffaa00;
+        }
+
+        .status-preparing {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+        }
+
+        .status-ready {
+            background: rgba(0, 230, 204, 0.2);
+            color: #00e6cc;
+        }
+
+        .status-completed {
+            background: rgba(0, 255, 150, 0.2);
+            color: #00ff96;
+        }
+
+        .order-time {
+            color: rgba(0, 255, 150, 0.5);
+            font-size: 12px;
+        }
+
+        .order-customer {
+            color: #00ff96;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .order-items {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .order-item {
+            color: rgba(0, 255, 150, 0.7);
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .order-total {
+            color: #00e6cc;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid rgba(0, 255, 150, 0.3);
+            background: rgba(0, 255, 150, 0.1);
+            color: #00ff96;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: rgba(0, 255, 150, 0.2);
+            box-shadow: 0 0 8px rgba(0, 255, 150, 0.2);
+        }
+
+        .action-btn.complete {
+            background: rgba(0, 255, 150, 0.2);
+            border-color: rgba(0, 255, 150, 0.6);
+        }
+
+        /* Analytics */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(20, 20, 30, 0.85);
+            border: 1px solid rgba(0, 255, 150, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: rgba(0, 255, 150, 0.6);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            color: #00e6cc;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .top-items {
+            background: rgba(20, 20, 30, 0.85);
+            border: 1px solid rgba(0, 255, 150, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .top-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            margin-bottom: 10px;
+            color: rgba(0, 255, 150, 0.8);
+        }
+
+        .item-rank {
+            background: rgba(0, 255, 150, 0.2);
+            color: #00ff96;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .menu-management {
+                grid-template-columns: 1fr;
+            }
+
+            .orders-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .orders-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                width: 100%;
+            }
+        }
+
+        .success-message {
+            background: rgba(0, 255, 150, 0.2);
+            border: 1px solid rgba(0, 255, 150, 0.5);
+            color: #00ff96;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .error-message {
+            background: rgba(255, 50, 50, 0.2);
+            border: 1px solid rgba(255, 50, 50, 0.5);
+            color: #ff6b6b;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrixCanvas"></canvas>
+
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <div class="login-title">⬚ MATRIX RESTAURANT ⬚</div>
+
+            <div class="login-form">
+                <label style="color: #00ff96; margin-bottom: 10px; font-weight: 500;">Select Your Role</label>
+                <div class="role-selector">
+                    <button class="role-btn active" onclick="setRole('customer')">👤 Customer</button>
+                    <button class="role-btn" onclick="setRole('owner')">👨‍💼 Owner</button>
+                    <button class="role-btn" onclick="setRole('cook')">👨‍🍳 Cook</button>
+                </div>
+
+                <div class="form-group">
+                    <label>Restaurant</label>
+                    <select id="restaurantSelect" onchange="updateRestaurantList()">
+                        <option value="">Select a restaurant...</option>
+                        <option value="matrix-central">Matrix Central</option>
+                        <option value="digital-diner">Digital Diner</option>
+                        <option value="code-kitchen">Code Kitchen</option>
+                        <option value="new">+ Create New Restaurant</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="newRestaurantGroup" style="display: none;">
+                    <label>New Restaurant Name</label>
+                    <input type="text" id="newRestaurantName" placeholder="Enter restaurant name">
+                </div>
+
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" placeholder="Enter username">
+                </div>
+
+                <button class="login-btn" onclick="login()">Enter the Matrix</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="container" id="mainApp" style="display: none;">
+        <header>
+            <div class="header-left">
+                <div>
+                    <div class="restaurant-name" id="restaurantDisplay"></div>
+                    <div class="user-info" id="userDisplay"></div>
+                </div>
+            </div>
+            <div class="header-right">
+                <span class="user-info" id="dateTime"></span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs" id="navTabs"></div>
+
+        <!-- Customer Section -->
+        <div id="customerSection" class="tab-content">
+            <div style="background: rgba(20, 20, 30, 0.85); border: 1px solid rgba(0, 255, 150, 0.3); border-radius: 10px; padding: 20px;">
+                <div style="color: #00ff96; font-size: 18px; font-weight: 600; margin-bottom: 15px;">🛒 Place Your Order</div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; margin-bottom: 20px;" id="customerMenu"></div>
+
+                <div style="display: grid; grid-template-columns: 1fr 300px; gap: 20px;">
+                    <div id="cartDisplay"></div>
+                    <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(0, 255, 150, 0.2); border-radius: 10px; padding: 15px; height: fit-content;">
+                        <div style="color: #00ff96; font-weight: 600; margin-bottom: 15px;">Order Summary</div>
+                        <div id="cartSummary"></div>
+                        <button style="width: 100%; padding: 12px; background: rgba(0, 255, 150, 0.2); border: 1px solid rgba(0, 255, 150, 0.6); color: #00ff96; border-radius: 6px; cursor: pointer; font-weight: 600; margin-top: 15px;" onclick="placeOrder()">Place Order</button>
+                    </div>
+                </div>
+
+                <div id="customerOrders" style="margin-top: 30px;"></div>
+            </div>
+        </div>
+
+        <!-- Owner Section -->
+        <div id="ownerSection" class="tab-content">
+            <div class="menu-management">
+                <div class="menu-form">
+                    <div class="form-title">Add/Edit Menu Item</div>
+                    <div id="editMessage"></div>
+                    <div class="form-group">
+                        <label>Item Name</label>
+                        <input type="text" id="itemName">
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="itemCategory">
+                            <option>Appetizers</option>
+                            <option>Main</option>
+                            <option>Dessert</option>
+                            <option>Drinks</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Price ($)</label>
+                        <input type="number" id="itemPrice" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" id="itemDescription">
+                    </div>
+                    <div class="form-group">
+                        <label>Dietary Tags (comma-separated)</label>
+                        <input type="text" id="itemTags" placeholder="vegetarian, vegan, gluten-free">
+                    </div>
+                    <button style="width: 100%; padding: 10px; background: rgba(0, 255, 150, 0.2); border: 1px solid rgba(0, 255, 150, 0.6); color: #00ff96; border-radius: 6px; cursor: pointer; font-weight: 600; margin-top: 10px;" onclick="saveMenuItem()">Save Item</button>
+                </div>
+
+                <div class="menu-list">
+                    <div class="form-title">Menu Items</div>
+                    <div id="menuItemsList"></div>
+                </div>
+            </div>
+
+            <div style="background: rgba(20, 20, 30, 0.85); border: 1px solid rgba(0, 255, 150, 0.3); border-radius: 10px; padding: 20px; margin-top: 20px;">
+                <div class="form-title">Restaurant Analytics</div>
+                <div class="analytics-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Orders</div>
+                        <div class="stat-value" id="totalOrders">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Revenue</div>
+                        <div class="stat-value" id="totalRevenue">$0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Completed</div>
+                        <div class="stat-value" id="completedOrders">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Avg Order Value</div>
+                        <div class="stat-value" id="avgOrderValue">$0</div>
+                    </div>
+                </div>
+
+                <div class="top-items">
+                    <div class="form-title">Top Selling Items</div>
+                    <div id="topSellingItems"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cook Section -->
+        <div id="cookSection" class="tab-content">
+            <div style="color: #00ff96; font-size: 18px; font-weight: 600; margin-bottom: 15px;">🍳 Kitchen Orders</div>
+            <div class="orders-grid" id="cookOrders"></div>
+        </div>
+
+        <!-- Placed Orders Section -->
+        <div id="ordersSection" class="tab-content">
+            <div style="color: #00ff96; font-size: 18px; font-weight: 600; margin-bottom: 15px;">📋 All Orders</div>
+            <div style="margin-bottom: 15px;">
+                <label style="color: #00ff96; margin-right: 10px;">Filter by Status:</label>
+                <select id="orderStatusFilter" onchange="loadAllOrders()" style="padding: 8px; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(0, 255, 150, 0.3); color: #00ff96; border-radius: 6px;">
+                    <option value="">All Orders</option>
+                    <option value="pending">Pending</option>
+                    <option value="preparing">Preparing</option>
+                    <option value="ready">Ready</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </div>
+            <div class="orders-grid" id="allOrders"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // MATRIX ANIMATION - Creates the animated falling characters background
+        // ============================================================================
+        // Get the canvas element from HTML and get 2D drawing context
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Set canvas size to match window dimensions
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // String of characters (numbers, Japanese kanji) to display in Matrix effect
+        const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+        const charArray = chars.split(''); // Convert string to array of individual characters
+        const fontSize = 16; // Size of each character in pixels
+        const columns = Math.ceil(canvas.width / fontSize); // Number of character columns that fit on screen
+        const drops = Array(columns).fill(0); // Track vertical position of each column (0 = top)
+
+        /**
+         * drawMatrix() - Draws the falling Matrix characters animation
+         * This function is called repeatedly to create the animation effect
+         */
+        function drawMatrix() {
+            // Slightly darken the entire canvas to create trailing effect (not fully clear it)
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Set text color to bright green (Matrix style)
+            ctx.fillStyle = '#00ff96';
+            ctx.font = `${fontSize}px 'Courier New'`;
+
+            // Loop through each column and draw a character
+            for (let i = 0; i < drops.length; i++) {
+                // Pick a random character from the array
+                const char = charArray[Math.floor(Math.random() * charArray.length)];
+
+                // Calculate x position (column position) and y position (current height)
+                const x = i * fontSize;
+                const y = drops[i] * fontSize;
+
+                // Draw the character at this position
+                ctx.fillText(char, x, y);
+
+                // Move character down one row for next frame
+                // 95% of the time just increment, 5% of the time reset to top (create new stream)
+                if (y > canvas.height && Math.random() > 0.95) {
+                    drops[i] = 0; // Reset to top when character goes below screen
+                } else {
+                    drops[i]++; // Move down one row
+                }
+            }
+        }
+
+        /**
+         * animateMatrix() - Continuously calls drawMatrix using requestAnimationFrame
+         * This creates smooth 60fps animation
+         */
+        function animateMatrix() {
+            drawMatrix();
+            requestAnimationFrame(animateMatrix); // Schedule next frame
+        }
+
+        // Start the animation
+        animateMatrix();
+
+        // Handle window resize - update canvas size to always fill screen
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // ============================================================================
+        // APPLICATION STATE - Variables that store current app state
+        // ============================================================================
+        let currentUser = null; // Name of logged-in user
+        let currentRole = 'customer'; // User's role (customer, owner, or cook)
+        let currentRestaurant = null; // ID of currently selected restaurant
+        let currentEditingId = null; // ID of menu item being edited (null if adding new)
+        let customerCart = []; // Array of items in customer's shopping cart
+
+        // ============================================================================
+        // INITIALIZATION - Run when page first loads
+        // ============================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeDatabase(); // Create default restaurants if first time
+            updateDateTime(); // Show current time
+            setInterval(updateDateTime, 1000); // Update time every 1 second
+            setupRestaurantSelector(); // Setup event listener for restaurant dropdown
+        });
+
+        /**
+         * initializeDatabase() - Creates default restaurants in localStorage if they don't exist
+         * This only runs once on first page load
+         * localStorage is browser's local storage - persists data even after page closes
+         */
+        function initializeDatabase() {
+            // Check if restaurants data already exists in localStorage
+            if (!localStorage.getItem('restaurants')) {
+                // If not, create default restaurant data structure
+                const defaultRestaurants = {
+                    'matrix-central': {
+                        name: 'Matrix Central',
+                        menu: [
+                            { id: 1, name: 'Caesar Salad', category: 'Appetizers', price: 8.99, description: 'Classic Caesar with croutons', tags: ['vegetarian'] },
+                            { id: 2, name: 'Margherita Pizza', category: 'Main', price: 14.99, description: 'Fresh mozzarella and basil', tags: ['vegetarian'] },
+                            { id: 3, name: 'Grilled Salmon', category: 'Main', price: 22.99, description: 'Atlantic salmon with lemon butter', tags: ['gluten-free'] },
+                            { id: 4, name: 'Ribeye Steak', category: 'Main', price: 28.99, description: 'Prime cut with vegetables', tags: ['gluten-free'] },
+                            { id: 5, name: 'Chocolate Cake', category: 'Dessert', price: 8.99, description: 'Rich chocolate with molten center', tags: ['vegetarian'] },
+                            { id: 6, name: 'Espresso', category: 'Drinks', price: 2.99, description: 'Bold espresso shot', tags: [] }
+                        ],
+                        orders: []
+                    },
+                    'digital-diner': {
+                        name: 'Digital Diner',
+                        menu: [
+                            { id: 1, name: 'Burger', category: 'Main', price: 12.99, description: 'Classic beef burger', tags: [] },
+                            { id: 2, name: 'Fries', category: 'Appetizers', price: 4.99, description: 'Crispy fries', tags: ['vegan'] },
+                            { id: 3, name: 'Milkshake', category: 'Drinks', price: 5.99, description: 'Vanilla milkshake', tags: [] }
+                        ],
+                        orders: []
+                    },
+                    'code-kitchen': {
+                        name: 'Code Kitchen',
+                        menu: [
+                            { id: 1, name: 'Sushi Roll', category: 'Main', price: 15.99, description: 'California roll', tags: [] },
+                            { id: 2, name: 'Edamame', category: 'Appetizers', price: 6.99, description: 'Steamed soybeans', tags: ['vegan'] },
+                            { id: 3, name: 'Green Tea', category: 'Drinks', price: 3.99, description: 'Traditional green tea', tags: ['vegan'] }
+                        ],
+                        orders: []
+                    }
+                };
+                // Save the default restaurants to browser's local storage
+                localStorage.setItem('restaurants', JSON.stringify(defaultRestaurants));
+            }
+        }
+
+        // ============================================================================
+        // LOGIN & AUTHENTICATION FUNCTIONS
+        // ============================================================================
+
+        /**
+         * setRole() - Update the current user's role when they click a role button
+         * Updates the visual indicator (active class) and currentRole variable
+         */
+        function setRole(role) {
+            currentRole = role; // Update global role variable
+
+            // Remove 'active' class from all role buttons
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+
+            // Add 'active' class to the clicked button
+            event.target.classList.add('active');
+        }
+
+        /**
+         * setupRestaurantSelector() - Setup event listener for restaurant dropdown
+         * Shows/hides the "New Restaurant Name" input field when user selects "Create New"
+         */
+        function setupRestaurantSelector() {
+            document.getElementById('restaurantSelect').addEventListener('change', (e) => {
+                // If user selected "Create New Restaurant" option
+                if (e.target.value === 'new') {
+                    // Show the text field to enter new restaurant name
+                    document.getElementById('newRestaurantGroup').style.display = 'block';
+                } else {
+                    // Hide it for existing restaurants
+                    document.getElementById('newRestaurantGroup').style.display = 'none';
+                }
+            });
+        }
+
+        /**
+         * login() - Process user login
+         * Validates inputs, creates new restaurant if needed, and loads the main app interface
+         */
+        function login() {
+            // Get form input values
+            const restaurant = document.getElementById('restaurantSelect').value;
+            const username = document.getElementById('username').value;
+            let newRestaurantName = document.getElementById('newRestaurantName').value;
+
+            // Validate that user selected a restaurant and entered username
+            if (!restaurant || !username) {
+                alert('Please select a restaurant and enter a username');
+                return;
+            }
+
+            let restaurantId = restaurant;
+
+            // Handle creating a new restaurant
+            if (restaurant === 'new') {
+                // Check that user entered a name for the new restaurant
+                if (!newRestaurantName) {
+                    alert('Please enter a new restaurant name');
+                    return;
+                }
+
+                // Convert restaurant name to a valid ID (lowercase, replace spaces with dashes)
+                restaurantId = newRestaurantName.toLowerCase().replace(/\s+/g, '-');
+
+                // Get existing restaurants from localStorage
+                const restaurants = JSON.parse(localStorage.getItem('restaurants'));
+
+                // Only create if this restaurant doesn't already exist
+                if (!restaurants[restaurantId]) {
+                    restaurants[restaurantId] = {
+                        name: newRestaurantName,
+                        menu: [], // Start with empty menu
+                        orders: [] // Start with no orders
+                    };
+                    // Save updated restaurants back to localStorage
+                    localStorage.setItem('restaurants', JSON.stringify(restaurants));
+                }
+            }
+
+            // Set the global state variables
+            currentUser = username; // Remember username
+            currentRestaurant = restaurantId; // Remember which restaurant
+
+            // Hide login screen and show main app
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').style.display = 'block';
+
+            // Load the appropriate interface based on user's role
+            loadInterface();
+        }
+
+        /**
+         * logout() - Clear user session and return to login screen
+         * Resets all global variables and clears form inputs
+         */
+        function logout() {
+            // Clear all user session data
+            currentUser = null;
+            currentRole = 'customer'; // Reset to default role
+            currentRestaurant = null;
+            customerCart = []; // Clear shopping cart
+
+            // Hide main app and show login screen
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('mainApp').style.display = 'none';
+
+            // Clear form inputs
+            document.getElementById('username').value = '';
+            document.getElementById('restaurantSelect').value = '';
+            document.getElementById('newRestaurantName').value = '';
+        }
+
+        /**
+         * loadInterface() - Load the main app interface after successful login
+         * Shows different tabs based on user role (customer, owner, cook)
+         */
+        function loadInterface() {
+            // Get all restaurants from localStorage
+            const restaurants = JSON.parse(localStorage.getItem('restaurants'));
+            const restaurant = restaurants[currentRestaurant];
+
+            // Display restaurant name and user info in header
+            document.getElementById('restaurantDisplay').textContent = `📍 ${restaurant.name}`;
+            document.getElementById('userDisplay').textContent = `👤 ${currentUser} (${currentRole})`;
+
+            // Clear existing tabs and create new ones based on role
+            const navTabs = document.getElementById('navTabs');
+            navTabs.innerHTML = '';
+
+            // Add tabs appropriate for the user's role
+            if (currentRole === 'customer') {
+                // Customers see: Order menu and their order history
+                addTab('Order', 'customerSection');
+                addTab('My Orders', 'customerOrdersView');
+            } else if (currentRole === 'owner') {
+                // Owners see: Menu management and all orders
+                addTab('Menu Manager', 'ownerSection');
+                addTab('All Orders', 'ordersSection');
+            } else if (currentRole === 'cook') {
+                // Cooks see: Kitchen orders to prepare
+                addTab('Kitchen', 'cookSection');
+            }
+
+            // Click the first tab to show it
+            showTab(document.querySelector('.tab-btn'));
+
+            // Load all necessary data sections
+            loadCustomerMenu(); // Load menu items for display
+            loadMenuItems(); // Load menu items for management (if owner)
+            loadCookOrders(); // Load orders for kitchen (if cook)
+            loadAllOrders(); // Load all orders for viewing (if owner)
+            updateAnalytics(); // Calculate and show statistics (if owner)
+        }
+
+        /**
+         * addTab() - Dynamically create a tab button and add it to navigation
+         * Each tab switches between different content sections
+         */
+        function addTab(label, sectionId) {
+            // Create a new button element
+            const btn = document.createElement('button');
+            btn.className = 'tab-btn';
+            btn.textContent = label;
+
+            // Set up click handler for this tab
+            btn.onclick = () => {
+                // Remove 'active' class from all tabs and content sections
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+
+                // Add 'active' class to this tab and its content section
+                btn.classList.add('active');
+                document.getElementById(sectionId).classList.add('active');
+
+                // If viewing customer orders, load fresh data
+                if (sectionId === 'customerOrdersView') {
+                    loadCustomerOrders();
+                }
+            };
+
+            // Add the button to the tab bar
+            document.getElementById('navTabs').appendChild(btn);
+        }
+
+        /**
+         * showTab() - Click a tab button to display its content
+         * Used to show the first tab when interface loads
+         */
+        function showTab(btn) {
+            btn.click(); // Trigger the tab's click handler
+        }
+
+        /**
+         * updateDateTime() - Update the current time display in header
+         * Called every 1 second to keep time current
+         */
+        function updateDateTime() {
+            // Get current time and format it as HH:MM:SS
+            const now = new Date();
+            document.getElementById('dateTime').textContent = now.toLocaleTimeString();
+        }
+
+        // ============================================================================
+        // CUSTOMER FUNCTIONS - Handle customer ordering and cart management
+        // ============================================================================
+
+        /**
+         * loadCustomerMenu() - Display all menu items for customers to order
+         * Generates HTML cards with item name, price, description, and Add button
+         */
+        function loadCustomerMenu() {
+            // Get restaurants from localStorage
+            const restaurants = JSON.parse(localStorage.getItem('restaurants'));
+            // Get menu items for current restaurant
+            const menu = restaurants[currentRestaurant].menu;
+
+            // Start building HTML string for menu items
+            let html = '';
+            // Loop through each menu item and create an HTML card
+            menu.forEach(item => {
+                html += `
+                    <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(0, 255, 150, 0.2); border-radius: 8px; padding: 15px;">
+                        <div style="color: #00ff96; font-weight: 600; margin-bottom: 5px;">${item.name}</div>
+                        <div style="color: rgba(0, 255, 150, 0.6); font-size: 13px; margin-bottom: 8px;">${item.description}</div>
+                        <div style="color: #00e6cc; font-weight: 600; margin-bottom: 10px;">$${item.price.toFixed(2)}</div>
+                        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                            <input type="number" id="qty-${item.id}" value="1" min="1" style="width: 60px; padding: 6px; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(0, 255, 150, 0.2); color: #00ff96; border-radius: 4px;">
+                            <button onclick="addToCustomerCart(${item.id})" style="flex: 1; padding: 6px; background: rgba(0, 255, 150, 0.15); border: 1px solid rgba(0, 255, 150, 0.4); color: #00ff96; border-radius: 4px; cursor: pointer;">Add</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Insert the generated HTML into the page
+            document.getElementById('customerMenu').innerHTML = html;
+        }
+
+        /**
+         * addToCustomerCart() - Add an item to customer's shopping cart
+         * If item already in cart, increment quantity. Otherwise, add new item
+         */
+        function addToCustomerCart(itemId) {
+            // Get menu to find the item being added
+            const restaurants = JSON.parse(localStorage.getItem('restaurants'));
+            const item = restaurants[currentRestaurant].menu.find(i => i.id === itemId);
+
+            // Get quantity user selected (input field next to Add button)
+            const quantity = parseInt(document.getElementById(`qty-${itemId}`).value);
+
+            // Check if this item is already in cart
+            const existingItem = customerCart.find(c => c.id === itemId);
+
+            if (existingItem) {
+                // If already in cart, just add to the quantity
+                existingItem.quantity += quantity;
+            } else {
+                // If not in cart, add new item with the quantity
+                customerCart.push({ ...item, quantity });
+            }
+
+            // Refresh the cart display to show updated cart
+            updateCustomerCartDisplay();
+        }
+
+        /**
+         * updateCustomerCartDisplay() - Update cart items list and total price
+         * Called whenever cart changes (add/remove items)
+         */
+        function updateCustomerCartDisplay() {
+            // Build HTML for cart items list
+            let cartHtml = '<div style="color: #00ff96; font-weight: 600; margin-bottom: 15px;">🛒 Items in Cart</div>';
+
+            // Check if cart is empty
+            if (customerCart.length === 0) {
+                cartHtml += '<div style="color: rgba(0, 255, 150, 0.5); text-align: center; padding: 20px;">Cart is empty</div>';
+            } else {
+                // Loop through each item in cart and create a display card
+                customerCart.forEach((item, idx) => {
+                    cartHtml += `
+                        <div style="background: rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 6px; margin-bottom: 8px;">
+                            <div style="color: #00ff96; font-weight: 500;">${item.name}</div>
+                            <div style="color: rgba(0, 255, 150, 0.6); font-size: 13px;">Qty: ${item.quantity} × $${item.price.toFixed(2)}</div>
+                            <button onclick="removeFromCustomerCart(${idx})" style="width: 100%; margin-top: 8px; padding: 6px; background: rgba(255, 50, 50, 0.2); border: 1px solid rgba(255, 50, 50, 0.3); color: #ff6b6b; border-radius: 4px; cursor: pointer; font-size: 12px;">Remove</button>
+                        </div>
+                    `;
+                });
+            }
+
+            // Display cart items
+            document.getElementById('cartDisplay').innerHTML = cartHtml;
+
+            // Calculate totals: subtotal, tax (10%), and final total
+            const subtotal = customerCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const tax = subtotal * 0.1; // 10% tax
+            const total = subtotal + tax;
+
+            // Display price summary
+            document.getElementById('cartSummary').innerHTML = `
+                <div style="color: rgba(0, 255, 150, 0.7); margin-bottom: 8px;">Subtotal: $${subtotal.toFixed(2)}</div>
+                <div style="color: rgba(0, 255, 150, 0.7); margin-bottom: 8px;">Tax (10%): $${tax.toFixed(2)}</div>
+                <div style="color: #00e6cc; font-weight: 600; font-size: 18px;">Total: $${total.toFixed(2)}</div>
+            `;
+        }
+
+        /**
+         * removeFromCustomerCart() - Remove item from cart by index
+         * Index is the position of item in customerCart array
+         */
+        function removeFromCustomerCart(idx) {
+            // Remove item at this index from array (splice removes 1 item)
+            customerCart.splice(idx, 1);
+            // Refresh cart display
+            updateCustomerCartDisplay();
+        }
+
+        /**
+         * placeOrder() - Create and save an order
+         * Validates cart, creates order object, saves to localStorage, clears cart
+         */
+        function placeOrder() {
+            // Verify cart is not empty
+            if (customerCart.length === 0) {
+                alert('Cart is empty');
+                return;
+            }
+
+            // Get restaurants and calculate totals
+            const restaurants = JSON.parse(localStorage.getItem('restaurants'));
+            const subtotal = customerCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const tax = subtotal * 0.1;
+
+            // Create order object with all details
+            const order = {
+                id: 'ORD-' + Date.now(), // Unique ID based on timestamp
+                timestamp: new Date().toLocaleString(), // When order was placed
+                customer: currentUser, // Who placed it
+                items: customerCart, // What items they ordered
+                subtotal: subtotal,
+                tax: tax,
+                total: subtotal + tax,
+                status: 'pending', // Order starts as pending, waiting for cook
+                estimatedTime: new Date(Date.now() + 30 * 60000) // Estimated 30 min wait
+            };
+
+            // Add order to restaurant's orders array
+            restaurants[currentRestaurant].orders.push(order);
+            // Save updated data back to localStorage
+            localStorage.setItem('restaurants', JSON.stringify(restaurants));
+
+            // Clear the cart and refresh display
+            customerCart = [];
+            updateCustomerCartDisplay();
+
+            // Confirm to customer
+            alert(`Order placed! Order #${order.id}`);
+        }
+
+        /**
+         * loadCustomerOrders() - Display list of orders placed by current customer
+         * Shows each order with status (pending, preparing, ready, completed)
+         */
+        function loadCustomerOrders() {
+            // Get all orders from current restaurant
+            const restaurants = JSON.parse(localStorage.getItem('restaurants'));
+            // Filter to only show orders from the logged-in customer
+            const orders = restaurants[currentRestaurant].orders.filter(o => o.customer === currentUser);
+
+            // Start building HTML
+            let html = '<div style="color: #00ff96; font-size: 18px; font-weight: 600; margin-bottom: 15px;">My Orders</div>';
+
+            // Show empty message if no orders
+            if (orders.length === 0) {
+                html += '<div style="color: rgba(0, 255, 150, 0.5); text-align: center; padding: 30px;">No orders yet</div>';
+            } else {
+                // Reverse so newest orders appear first
+                orders.reverse().forEach(order => {
+                    html += `
+                        <div class="order-card status-${order.status}">
+                            <div class="order-header">
+                                <div class="order-id">${order.id}</div>
+                                <div class="order-status status-${order.status}">${order.status.toUpperCase()}</div>
+                            </div>
+                            <div class="order-time">${order.timestamp}</div>
+                            <div class="order-items">
+                                ${order.items.map(item => `<div class="order-item">${item.name} x${item.quantity}</div>`).join('')}
+                            </div>
+                            <div class="order-total">Total: $${order.total.toFixed(2)}</div>
+                        </div>
+                    `;
+                });
+            }
+
+            // Display the orders
+            document.getElementById('customerOrders').innerHTML = html;
+        }
+
+        // ============================================================================
+        // OWNER/MANAGER FUNCTIONS - Menu management and business analytics
+        // ============================================================================
+
+        /**
+         * loadMenuItems() - Display all menu items in a list for the owner to manage
+         * Shows items with Edit and Delete buttons for management
+         */
+        function loadMenuItems() {
+            // Get restaurants and menu from localStorage
+            const restaurants = JSON.parse(localStorage.getItem('restaurants'));
+            const menu = restaurants[currentRestaurant].menu;
+
+            // Build HTML for each menu item with Edit/Delete buttons
+            let html = '';
+            menu.forEach(item => {
+                html += `
+                    <div class="menu-item-edit">
+                        <div class="item-info">
+                            <div class="item-name">${item.name}</div>
+                            <div class="item-price">$${item.price.toFixed(2)}</div>
+                            <div class="item-category">${item.category}</div>
+                        </div>
+                        <div>
+                            <button class="edit-btn" onclick="editMenuItem(${item.id})">Edit</button>
+                            <button class="delete-btn" onclick="deleteMenuItem(${item.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Display the menu list (or empty message if no items)
+            document.getElementById('menuItemsList').innerHTML = html || '<div style="color: rgba(0, 255, 150, 0.5); text-align: center; padding: 20px;">No menu items yet</div>';
+        }
+
+        /**
+         * saveMenuItem() - Add new menu item or update existing item
+         * Can create new items or edit existing ones based on currentEditingId
+         */
+        function saveMenuItem() {
+            // Get form field values
+            const name = document.getElementById('itemName').value;
+            const category = document.getElementById('itemCategory').value;
+            const price = parseFloat(document.getElementById('itemPrice').value);
+            const description = document.getElementById('itemDescription').value;
+            // Convert comma-separated tags into array
+            const tags = document.getElementById('itemTags').value.split(',').map(t => t.trim()).filter(t => t);
+
+            // Validate required fields
+            if (!name || !price) {
+                alert('Please fill in name and price');
+                return;
+            }
+
+            // Get current menu from localStorage
+            const restaurants = JSON.parse(localStorage.getItem('restaurants'));
+            const menu = restaurants[currentRestaurant].menu;
+
+            // Check if we're editing an existing item or creating a new one
+            if (currentEditingId !== null) {
+                // EDIT MODE: Update existing item
+                const item = menu.find(i => i.id === currentEditingId);
+                item.name = name;
+                item.category = category;
+                item.price = price;
+                item.description = description;
+                item.tags = tags;
+                currentEditingId = null; // Clear editing mode
+                document.getElementById('editMessage').innerHTML = '<div class=\"success-message\">Item updated!</div>';
+            } else {
+                // CREATE MODE: Add new item with new ID
+                const newId = Math.max(...menu.map(i => i.id), 0) + 1; // Generate new ID
+                menu.push({ id: newId, name, category, price, description, tags });
+                document.getElementById('editMessage').innerHTML = '<div class=\"success-message\">Item added!</div>';
+            }
+
+            // Save changes back to localStorage
+            localStorage.setItem('restaurants', JSON.stringify(restaurants));
+            // Refresh all displays
+            clearMenuForm(); // Clear the form for next item
+            loadMenuItems(); // Refresh menu list
+            loadCustomerMenu(); // Refresh customer view
+            updateAnalytics(); // Recalculate statistics
+
+            // Clear success message after 3 seconds
+            setTimeout(() => {
+                document.getElementById('editMessage').innerHTML = '';
+            }, 3000);
+        }
+
+        /**
+         * editMenuItem() - Load menu item into form for editing
+         * Populates form fields with current item values
+         */
+        function editMenuItem(id) {
+            // Find the item to edit
+            const restaurants = JSON.parse(localStorage.getItem('restaurants'));
+            const item = restaurants[currentRestaurant].menu.find(i => i.id === id);
+
+            if (item) {
+                // Fill form with item's current values
+                document.getElementById('itemName').value = item.name;
+                document.getElementById('itemCategory').value = item.category;
+                document.getElementById('itemPrice').value = item.price;
+                document.getElementById('itemDescription').value = item.description;
+                document.getElementById('itemTags').value = item.tags.join(', ');
+
+                // Set editing mode so saveMenuItem knows we're updating, not creating
+                currentEditingId = id;
+                document.getElementById('editMessage').innerHTML = '<div class=\"success-message\">Editing item...</div>';
+            }
+        }
+
+        /**
+         * deleteMenuItem() - Remove menu item after confirmation
+         * Deletes from menu and updates all displays
+         */
+        function deleteMenuItem(id) {
+            // Confirm user wants to delete
+            if (confirm('Delete this item?')) {
+                // Get restaurants and remove the item
+                const restaurants = JSON.parse(localStorage.getItem('restaurants'));
+                // Filter out the item with matching ID
+                restaurants[currentRestaurant].menu = restaurants[currentRestaurant].menu.filter(i => i.id !== id);
+
+                // Save and refresh
+                localStorage.setItem('restaurants', JSON.stringify(restaurants));
+                loadMenuItems(); // Refresh menu list
+                loadCustomerMenu(); // Refresh customer view
+                updateAnalytics(); // Recalculate statistics
+            }
+        }
+
+        /**
+         * clearMenuForm() - Clear all form fields to prepare for new item
+         * Called after saving to make form ready for next input
+         */
+        function clearMenuForm() {
+            // Clear all input fields
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemPrice').value = '';
+            document.getElementById('itemDescription').value = '';
+            document.getElementById('itemTags').value = '';
+            currentEditingId = null; // Exit editing mode
+        }
+
+        /**
+         * updateAnalytics() - Calculate and display business statistics
+         * Shows revenue, order counts, average order value, and top selling items
+         */
+        function updateAnalytics() {
+            // Get all orders for this restaurant
+            const restaurants = JSON.parse(localStorage.getItem('restaurants'));
+            const orders = restaurants[currentRestaurant].orders;
+
+            // Calculate key statistics
+            const totalOrders = orders.length; // How many orders total
+            const completedOrders = orders.filter(o => o.status === 'completed').length; // How many finished
+            const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0); // Total money earned
+            const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0; // Average per order
+
+            // Display the statistics
+            document.getElementById('totalOrders').textContent = totalOrders;
+            document.getElementById('totalRevenue').textContent = '$' + totalRevenue.toFixed(2);
+            document.getElementById('completedOrders').textContent = completedOrders;
+            document.getElementById('avgOrderValue').textContent = '$' + avgOrderValue.toFixed(2);
+
+            // Calculate which items are selling best
+            const itemCounts = {}; // Object to count how many of each item sold
+            // Loop through all orders and count each item
+            orders.forEach(order => {
+                order.items.forEach(item => {
+                    itemCounts[item.name] = (itemCounts[item.name] || 0) + item.quantity;
+                });
+            });
+
+            // Sort items by quantity sold (highest first) and keep top 5
+            const topItems = Object.entries(itemCounts)
+                .sort((a, b) => b[1] - a[1]) // Sort descending by count
+                .slice(0, 5); // Keep only top 5
+
+            // Build HTML to display top items with rankings
+            let topHtml = '';
+            topItems.forEach((item, idx) => {
+                topHtml += `
+                    <div class="top-item">
+                        <div class="item-rank">${idx + 1}</div>
+                        <div style="flex: 1; margin-left: 10px;">
+                            <div>${item[0]}</div>
+                            <div style="color: rgba(0, 255, 150, 0.5); font-size: 12px;">Sold: ${item[1]}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Display top selling items (or message if no sales yet)
+            document.getElementById('topSellingItems').innerHTML = topHtml || '<div style="color: rgba(0, 255, 150, 0.5); text-align: center; padding: 20px;\">No sales data yet</div>';
+        }
+
+        // ============================================================================
+        // COOK/KITCHEN FUNCTIONS - Manage orders and cooking status
+        // ============================================================================
+
+        /**
+         * loadCookOrders() - Display orders that need to be cooked
+         * Shows only pending and preparing orders (not completed ones)
+         */
+        function loadCookOrders() {
+            // Get restaurants and filter only active orders (pending or preparing)
+            const restaurants = JSON.parse(localStorage.getItem('restaurants'));
+            const orders = restaurants[currentRestaurant].orders
+                .filter(o => o.status === 'pending' || o.status === 'preparing') // Only show orders that need cooking
+                .reverse(); // Show newest first
+
+            // Build HTML for each active order
+            let html = '';
+            orders.forEach(order => {
+                html += `
+                    <div class="order-card status-${order.status}">
+                        <div class="order-header">
+                            <div class="order-id">${order.id}</div>
+                            <div class="order-status status-${order.status}">${order.status.toUpperCase()}</div>
+                        </div>
+                        <div class="order-customer">Customer: ${order.customer}</div>
+                        <div class="order-time">Ordered: ${order.timestamp}</div>
+                        <div class="order-items">
+                            ${order.items.map(item => `<div class="order-item">• ${item.name} x${item.quantity}</div>`).join('')}
+                        </div>
+                        <div class="order-actions">
+                            ${order.status === 'pending' ? `<button class=\"action-btn\" onclick=\"updateOrderStatus('${order.id}', 'preparing')\">Start Cooking</button>` : ''}
+                            ${order.status === 'preparing' ? `<button class=\"action-btn complete\" onclick=\"updateOrderStatus('${order.id}', 'ready')\">Ready to Serve</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Display orders (or message if none)
+            document.getElementById('cookOrders').innerHTML = html || '<div style=\"color: rgba(0, 255, 150, 0.5); text-align: center; padding: 30px;\">No active orders</div>';
+        }
+
+        /**
+         * loadAllOrders() - Display all orders with ability to filter by status
+         * Used by owners to see all orders (placed, preparing, ready, completed)
+         */
+        function loadAllOrders() {
+            // Get all orders from restaurant
+            const restaurants = JSON.parse(localStorage.getItem('restaurants'));
+            let orders = restaurants[currentRestaurant].orders;
+
+            // Apply status filter if user selected one
+            const statusFilter = document.getElementById('orderStatusFilter').value;
+            if (statusFilter) {
+                orders = orders.filter(o => o.status === statusFilter); // Only show selected status
+            }
+
+            // Build HTML for each order
+            let html = '';
+            orders.reverse().forEach(order => {
+                html += `
+                    <div class="order-card status-${order.status}">
+                        <div class="order-header">
+                            <div class="order-id">${order.id}</div>
+                            <div class="order-status status-${order.status}">${order.status.toUpperCase()}</div>
+                        </div>
+                        <div class="order-time">${order.timestamp}</div>
+                        <div class="order-customer">Customer: ${order.customer}</div>
+                        <div class="order-items">
+                            ${order.items.map(item => `<div class=\"order-item\">${item.name} x${item.quantity} - $${(item.price * item.quantity).toFixed(2)}</div>`).join('')}
+                        </div>
+                        <div class=\"order-total\">Total: $${order.total.toFixed(2)}</div>
+                        ${order.status === 'ready' ? `<button class=\"action-btn\" onclick=\"updateOrderStatus('${order.id}', 'completed')\" style=\"width: 100%; margin-top: 10px;\">Mark as Completed</button>` : ''}
+                    </div>
+                `;
+            });
+
+            // Display orders (or message if none)
+            document.getElementById('allOrders').innerHTML = html || '<div style=\"color: rgba(0, 255, 150, 0.5); text-align: center; padding: 30px;\">No orders</div>';
+        }
+
+        /**
+         * updateOrderStatus() - Change order status and refresh all displays
+         * Called when cook starts cooking, finishes, or owner marks as completed
+         * Status flow: pending → preparing → ready → completed
+         */
+        function updateOrderStatus(orderId, newStatus) {
+            // Find the order to update
+            const restaurants = JSON.parse(localStorage.getItem('restaurants'));
+            const order = restaurants[currentRestaurant].orders.find(o => o.id === orderId);
+
+            if (order) {
+                // Update the order status
+                order.status = newStatus;
+
+                // Save changes to localStorage
+                localStorage.setItem('restaurants', JSON.stringify(restaurants));
+
+                // Refresh all relevant displays so everyone sees the update
+                loadCookOrders(); // Update kitchen display
+                loadAllOrders(); // Update orders board
+                loadCustomerOrders(); // Update customer's order view
+                updateAnalytics(); // Recalculate statistics
+            }
+        }
+    </script>
+</body>
+</html>
